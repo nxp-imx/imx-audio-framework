@@ -509,7 +509,7 @@ int main_task(int argc, char **argv)
     int buf_length = XAF_INBUF_SIZE;
     int read_length;
     int i;
-    xaf_comp_type comp_type;
+    xaf_comp_type comp_type = XAF_DECODER;
     xf_id_t dec_id;
     int (*dec_setup)(void *p_comp);
     const char *ext;
@@ -685,6 +685,11 @@ int main_task(int argc, char **argv)
 
     FIO_PRINTF(stdout, "Audio Device Ready\n");
 
+    if (AOption.CodecFormat != CODEC_PCM_GAIN)
+       comp_type = XAF_DECODER;
+    else
+       comp_type = XAF_POST_PROC;
+
     int error = get_decoding_format(p_input, p_adev, dec_id, comp_type,
 			dec_setup, &AOption, &dec_format);
     if (error != 0) {
@@ -696,11 +701,6 @@ int main_task(int argc, char **argv)
         fseek(fp, 0L, SEEK_SET);
 
     /* ...create decoder component */
-    if (AOption.CodecFormat != CODEC_PCM_GAIN)
-       comp_type = XAF_DECODER;
-    else
-       comp_type = XAF_POST_PROC;
-
     TST_CHK_API_COMP_CREATE(p_adev, &p_decoder, dec_id, 2, 0, &dec_inbuf[0], comp_type, "xaf_comp_create");
 #ifdef XA_FSL_UNIA_CODEC
     TST_CHK_API(xaf_load_library(p_adev, p_decoder, dec_id), "xaf_load_library");
